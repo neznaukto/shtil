@@ -546,7 +546,6 @@ input[type=date].field-input{color-scheme:light}
 <div class="wrap">
 <div class="strip">
 <span class="ship-chip"><svg class="ic" aria-hidden="true"><use href="#i-truck"/></svg>Доставка – по всей РФ</span>
-<div class="units"><b id="unitsVal">0</b><span>единиц на складе</span></div>
 </div>
 <div class="toolbar" id="toolbar">
 <div class="search-row">
@@ -607,9 +606,6 @@ input[type=date].field-input{color-scheme:light}
 </div>
 <p class="foot-desc">ШТИЛЬ — сапборды, сапсёрфинг. Опт и розница: сапборды, катамараны, каяки, аксессуары для SUP и автономные отопители. Отправляем транспортными компаниями по всей РФ.</p>
 <div class="foot-socs">
-<a href="https://t.me/supsupich" target="_blank" rel="noopener">Telegram</a>
-<a href="https://vk.com/im?sel=-43756692" target="_blank" rel="noopener">VK</a>
-<a href="https://www.avito.ru/brands/sup" target="_blank" rel="noopener">Авито</a>
 <a href="tel:+79516943795">+7 (951) 694-37-95</a>
 </div>
 <div class="foot-grid">
@@ -719,7 +715,7 @@ input[type=date].field-input{color-scheme:light}
 (function(){
 'use strict';
 /* ============================================================
-   ШТИЛЬ · каталог (Балашиха / Владивосток) · версия 1.2.2
+   ШТИЛЬ · каталог (Балашиха / Владивосток) · версия 1.2.3
    Данные товаров приходят с боевого моста Apps Script по JSONP:
    api=products&w=bl|vl. Ответ моста нормализуется: code→артикул, категория,
    imageUrl→WebP нужного размера, цена/остаток/скидка, описание и характеристики.
@@ -727,7 +723,7 @@ input[type=date].field-input{color-scheme:light}
 ============================================================ */
 
 var API_URL = 'https://script.google.com/macros/s/AKfycbyEOnX6teO0pN5tFeYYrJVYWC5YfQT_9b9zUGJsgjShze-M9akoXAy9dS4Q2JHrkFSP/exec';
-var APP_VERSION = '1.2.2';
+var APP_VERSION = '1.2.3';
 var DEMO = /(?:^|[?&])demo=1(?:&|$)/.test(location.search);
 var PAGE_SIZE = 12;
 var MESSENGER = 'Telegram';
@@ -1026,7 +1022,7 @@ function startLoader(){els.loader.classList.remove('done');LOADER.val=0;LOADER.s
 function finishLoader(){clearInterval(LOADER.stageTimer);clearInterval(LOADER.progTimer);els.loadPct.textContent='100%';els.loadBar.style.width='100%';setTimeout(function(){els.loader.classList.add('done');},380);}
 function doLoad(){startLoader();loadCatalog().then(function(){finishLoader();if(urlArt){var art=String(urlArt),p=null;S.data.forEach(function(x){if(!p&&String(x.art)===art&&x.wh===S.wh)p=x;});if(!p)S.data.forEach(function(x){if(!p&&String(x.art)===art)p=x;});urlArt=null;if(p){if(p.wh!==S.wh){S.wh=p.wh;}renderAll();openProduct(p.sku);}}});}
 function renderHeader(){$$('.wh-btn').forEach(function(b){var on=b.dataset.wh===S.wh;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on?'true':'false');});els.favBtn.classList.toggle('on',S.favOnly);els.favBtn.setAttribute('aria-pressed',S.favOnly?'true':'false');$$('.view-btn').forEach(function(b){var on=b.dataset.view===S.view;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on?'true':'false');});els.sortSelect.value=S.sort;}
-function renderStrip(){var units=baseItems().reduce(function(s,p){return s+p.stock;},0);els.unitsVal.textContent=fmtNum(units);}
+function renderStrip(){var units=baseItems().reduce(function(s,p){return s+p.stock;},0);if(els.unitsVal)els.unitsVal.textContent=fmtNum(units);}
 function renderChips(){var base=baseItems();els.catChips.innerHTML=CATS.map(function(c){var n=c.id==='all'?base.length:base.filter(function(p){return p.cat===c.id;}).length;return '<button class="chip'+(S.cat===c.id?' active':'')+'" type="button" data-action="cat" data-cat="'+c.id+'" aria-pressed="'+(S.cat===c.id)+'">'+esc(c.label)+'<span class="chip-n">'+n+'</span></button>';}).join('');}
 function renderSubs(){var q=S.q.trim().toLowerCase();var base=boundsItems().filter(function(p){if(S.favOnly&&S.favs.indexOf(p.sku)<0)return false;if(q&&p.name.toLowerCase().indexOf(q)<0&&p.art.indexOf(q)<0)return false;return true;});var saleN=base.filter(function(p){return p.sale;}).length;var c=catById(S.cat);els.subChips.innerHTML='<button class="sub'+(S.sub==='all'?' active':'')+'" type="button" data-action="sub" data-sub="all" aria-pressed="'+(S.sub==='all')+'">'+esc(c.subAll)+'<span class="chip-n">'+base.length+'</span></button>'+'<button class="sub sale'+(S.sub==='sale'?' active':'')+'" type="button" data-action="sub" data-sub="sale" aria-pressed="'+(S.sub==='sale')+'">'+icon('tag')+'Распродажа<span class="chip-n">'+saleN+'</span></button>';}
 function badgeHTML(p){if(p.stock<=0)return '<span class="badge badge-out">Нет в наличии</span>';if(p.sale)return '<span class="badge badge-sale">Распродажа</span>';return '';}
