@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#121C40">
+<meta name="theme-color" content="#F4EFE6">
 <meta name="description" content="ШТИЛЬ — каталог товаров: сапборды, каяки, катамараны, аксессуары и отопители. Склады Балашиха и Владивосток.">
 <title>ШТИЛЬ — каталог товаров</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%23121C40'/%3E%3Ccircle cx='24' cy='19' r='8' fill='none' stroke='%23F07C22' stroke-width='3.4'/%3E%3Cpath d='M7 33h34M14 40h20' fill='none' stroke='%23C9CDD6' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%23F4EFE6'/%3E%3Ccircle cx='24' cy='19' r='8' fill='none' stroke='%23B5451D' stroke-width='3.4'/%3E%3Cpath d='M7 33h34M14 40h20' fill='none' stroke='%230E4B46' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/unbounded@5/index.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/manrope@5/index.css">
 <style>
-:root{--bg:#121C40;--paper:#1E2A5A;--surf2:#26335F;--mist:#26335F;--water:#26335F;--line:#33406E;--line-strong:#42518C;--ink:#FFFFFF;--muted:#C9CDD6;--deep:#F07C22;--deep-press:#FF9440;--deep-soft:#FF9440;--accent:#F07C22;--accent-press:#FF9440;--on-accent:#121C40;--sale:#E23B26;--sale-badge:#D63522;--warm:#C9CDD6;--ok:#3E9E63;--danger:#E23B26;--warn:#C9CDD6;--warn-bg:#1A2450;--dis-bg:#26335F;--dis-txt:#8A92AC;--shadow:0 18px 44px rgba(0,0,0,.55);--shadow-sm:0 6px 18px rgba(0,0,0,.4);--font-d:'Unbounded Variable','Unbounded','Manrope Variable',system-ui,sans-serif;--font-b:'Manrope Variable','Manrope',-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--r:18px;--r-sm:14px;--hh:118px;--ease:cubic-bezier(.32,.72,.24,1);--logo-mark:#C9CDD6;--logo-sun:#F07C22;color-scheme:dark}
+:root{--bg:#F4EFE6;--paper:#FCFAF4;--mist:#E7EDE9;--water:#D7E4DF;--line:#DCD4C2;--line-strong:#C9BFA9;--ink:#1B2A28;--muted:#5A675F;--deep:#0E4B46;--deep-press:#0A3B37;--deep-soft:#2A615C;--accent:#B5451D;--accent-press:#9E3A16;--warm:#EFAF7E;--ok:#2E6B45;--danger:#A03A2E;--warn:#7A5200;--warn-bg:#F3E3C0;--dis-bg:#E9E3D5;--dis-txt:#9AA39B;--shadow:0 18px 44px rgba(27,42,40,.16);--shadow-sm:0 6px 18px rgba(27,42,40,.09);--font-d:'Unbounded Variable','Unbounded','Manrope Variable',system-ui,sans-serif;--font-b:'Manrope Variable','Manrope',-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--r:18px;--r-sm:14px;--hh:118px;--ease:cubic-bezier(.32,.72,.24,1);--logo-mark:#0E4B46;--logo-sun:#B5451D;color-scheme:light}
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-b);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100dvh;-webkit-tap-highlight-color:transparent}
-
+body::after{content:"";position:fixed;inset:0;z-index:2000;pointer-events:none;opacity:.045;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")}
 body.locked{overflow:hidden}
 [hidden]{display:none!important}
 img{display:block;max-width:100%}
@@ -383,82 +383,16 @@ input[type=date].field-input{color-scheme:light}
 @media (max-width:759px){.sort-select select{font-size:16px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}html{scroll-behavior:auto}}
 /* ============================================================
-   1.1.0 · палитра из логотипа-тигра.
-   Тёмно-синий фон, серебряный текст, оранжевый — только действия и цена,
-   красно-оранжевый — распродажа и ошибки. Без градиентов, стекла и цветных теней.
-   Подписи на оранжевых кнопках — тёмно-синие: белый на #F07C22 даёт 2.76:1,
-   а #121C40 — 6.01:1, поэтому кнопка остаётся оранжевой и читаемой.
+   1.2.0 · светлая палитра Qwen: песок, глубокая вода, терракота.
+   Палитра, тени, фокус и фон — ровно как в исходном дизайне Qwen.
+   Одно осознанное отличие: главные кнопки — терракота #B5451D с белой
+   подписью (контраст 5.48:1), а не глубокий цвет воды, как было у Qwen.
    ============================================================ */
-.btn-primary,.btn-primary:hover,.btn-primary:focus-visible{color:var(--on-accent)}
-.btn-primary:hover{background:var(--deep-press)}
-.btn-outline{color:var(--accent);border-color:var(--accent)}
-.btn-outline:hover{background:var(--mist)}
-.btn.added{background:var(--ok);color:var(--on-accent)}
-.btn:disabled{background:var(--dis-bg);color:var(--dis-txt);border-color:var(--line)}
-.chip.active,.sub.active,.wh-btn.active,.view-btn.active,.co-mode-btn.active{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-.chip.active .chip-n,.sub.active .chip-n{background:rgba(18,28,64,.16);color:var(--on-accent)}
-.chip:hover,.sub:hover,.wh-btn:hover,.view-btn:hover,.icon-btn:hover,.link-btn{color:var(--accent)}
-.wh-btn.active:hover,.chip.active:hover,.sub.active:hover,.view-btn.active:hover,.co-mode-btn.active:hover{color:var(--on-accent)}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent-press)}
+/* активные состояния не должны терять подпись при наведении */
+.chip.active:hover,.sub.active:hover,.wh-btn.active:hover,.view-btn.active:hover,.co-mode-btn.active:hover{color:#fff}
 .sub.sale.active:hover{color:#fff}
-.sub.sale .ic{color:var(--sale)}
-.sub.sale.active{background:var(--sale-badge);border-color:var(--sale-badge);color:#fff}
-.sub.sale.active .chip-n{background:rgba(255,255,255,.22);color:#fff}
-.sub.sale.active .ic{color:#fff}
-.icon-btn{background:var(--paper);border:1.5px solid var(--line);color:var(--muted)}
-.count-badge,.head-count,.f-active-n{background:var(--accent);color:var(--on-accent)}
-.count-badge{border-color:var(--bg)}
-.check-row input:checked + .check-box{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-.check-row input:focus-visible + .check-box{outline:2px solid var(--accent);outline-offset:2px}
-.range-fill{background:var(--accent)}
-.range-read b{color:var(--ink)}
-.range-wrap input[type=range]::-webkit-slider-thumb{background:var(--accent);border:3px solid var(--paper);box-shadow:0 1px 4px rgba(0,0,0,.45)}
-.range-wrap input[type=range]::-moz-range-thumb{background:var(--accent);border:3px solid var(--paper);box-shadow:0 1px 4px rgba(0,0,0,.45)}
-.pm-dot.on i{background:var(--accent)}
-.badge-sale{background:var(--sale-badge);color:#fff}
-.badge-out{background:#18224A;border:1px solid var(--line);color:var(--muted)}
-.heart::before{background:rgba(18,28,64,.82);border:1px solid var(--line)}
-.pm-close,.pm-arrow{background:var(--paper);border-color:var(--line);color:var(--ink)}
-.pm-arrow:hover{background:var(--mist)}
-.pm-stock.out{background:var(--mist);color:var(--ink)}
-.pm-stock.out .dot{background:var(--sale)}
-.pm-stock .dot{background:var(--ok)}
-.state-ic{color:var(--muted)}
-.order-num b{color:var(--ink)}
-.order-num{background:var(--paper);border:1px solid var(--line)}
-.load-pct{color:var(--ink)}
-.load-fill{background:var(--accent)}
-.search:focus-within,.field-input:focus{border-color:var(--accent);box-shadow:none}
-input[type=date].field-input{color-scheme:dark}
-#scrim{background:rgba(6,10,24,.74)}
-.drawer,#productModal{background:var(--surf2)}
-.cart-line{background:var(--paper);border:1px solid var(--line)}
-.co-block{background:var(--paper);border:1px solid var(--line)}
-.co-mode{background:var(--mist)}
-.result-msg{background:#1A2450;border:1px solid var(--line);color:var(--ink)}
-.result-msg .ic{color:var(--accent)}
-.result-ic.ok{background:var(--ok);color:var(--on-accent)}
-.result-ic.danger,.state-ic.danger{background:var(--sale);color:#fff}
-.memo{background:#1A2450;border:1px solid var(--line)}
-.memo h4{color:var(--ink)}
-.memo h4 .ic{color:var(--accent)}
-.memo p{color:var(--muted)}
-.memo p::before{background:var(--accent)}
-.co-unavail{background:#1A2450;border:1px solid var(--line);color:var(--muted)}
-.co-unavail .ic,.wh-block .ic,.transport-note .ic,.ship-chip .ic,.foot-wh h4 .ic{color:var(--muted)}
-.wh-block,.transport-note{background:var(--mist)}
-.transport-note{border:1px dashed var(--line-strong);color:var(--ink)}
-.spinner{border-color:rgba(18,28,64,.3);border-top-color:var(--on-accent)}
-footer{background:#0E1733;color:var(--muted);--logo-mark:#C9CDD6;--logo-sun:#F07C22}
-.foot-wh{background:#1A2450;border:1px solid var(--line)}
-.foot-wh h4,.foot-lockup .fl-word{color:var(--ink)}
-.foot-wh p,.foot-meta{color:var(--muted)}
-.foot-meta{border-top:1px solid var(--line)}
-.foot-brand svg{color:var(--muted)}
-.card{background:var(--paper);border:1px solid var(--line)}
-.card:hover{box-shadow:0 6px 18px rgba(0,0,0,.38)}
-#topbar.scrolled{box-shadow:0 6px 18px rgba(0,0,0,.3)}
-.drawer,#productModal{box-shadow:0 18px 44px rgba(0,0,0,.55)}
-::selection{background:var(--accent);color:var(--on-accent)}
 /* тач-цели: всё, что нажимают пальцем, не меньше 44 px */
 .view-btn{height:44px}
 .btn-sm{min-height:44px}
@@ -471,7 +405,7 @@ footer{background:#0E1733;color:var(--muted);--logo-mark:#C9CDD6;--logo-sun:#F07
 </head>
 <body data-screen="catalog">
 <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-<symbol id="i-mark" viewBox="0 0 100 100"><circle cx="50" cy="34" r="17" fill="none" stroke="var(--logo-sun,#F07C22)" stroke-width="14"/><path d="M12 68H88" fill="none" stroke="var(--logo-mark,#C9CDD6)" stroke-width="14" stroke-linecap="round"/><path d="M31 85H69" fill="none" stroke="var(--logo-mark,#C9CDD6)" stroke-width="14" stroke-linecap="round" opacity=".5"/></symbol>
+<symbol id="i-mark" viewBox="0 0 100 100"><circle cx="50" cy="34" r="17" fill="none" stroke="var(--logo-sun,#B5451D)" stroke-width="14"/><path d="M12 68H88" fill="none" stroke="var(--logo-mark,#0E4B46)" stroke-width="14" stroke-linecap="round"/><path d="M31 85H69" fill="none" stroke="var(--logo-mark,#0E4B46)" stroke-width="14" stroke-linecap="round" opacity=".5"/></symbol>
 <symbol id="i-word" viewBox="0 0 486 100"><g fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><path d="M10 10 V90 H90 V10 M50 10 V90"/><path d="M6 10 H78 M42 10 V90" transform="translate(112 0)"/><path d="M10 10 V90 M78 10 V90 M10 90 L78 10" transform="translate(210 0)"/><path d="M8 90 L26 10 H72 V90" transform="translate(310 0)"/><path d="M10 10 V90 M10 52 H46 Q72 52 72 71 Q72 90 46 90 H10" transform="translate(404 0)"/></g></symbol>
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></symbol>
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
@@ -692,7 +626,7 @@ footer{background:#0E1733;color:var(--muted);--logo-mark:#C9CDD6;--logo-sun:#F07
 (function(){
 'use strict';
 /* ============================================================
-   ШТИЛЬ · каталог (Балашиха / Владивосток) · версия 1.1.0
+   ШТИЛЬ · каталог (Балашиха / Владивосток) · версия 1.2.0
    Данные товаров приходят с боевого моста Apps Script по JSONP:
    api=products&w=bl|vl. Ответ моста нормализуется: code→артикул, категория,
    imageUrl→WebP нужного размера, цена/остаток/скидка, описание и характеристики.
@@ -700,7 +634,7 @@ footer{background:#0E1733;color:var(--muted);--logo-mark:#C9CDD6;--logo-sun:#F07
 ============================================================ */
 
 var API_URL = 'https://script.google.com/macros/s/AKfycbyEOnX6teO0pN5tFeYYrJVYWC5YfQT_9b9zUGJsgjShze-M9akoXAy9dS4Q2JHrkFSP/exec';
-var APP_VERSION = '1.1.0';
+var APP_VERSION = '1.2.0';
 var DEMO = /(?:^|[?&])demo=1(?:&|$)/.test(location.search);
 var PAGE_SIZE = 12;
 var MESSENGER = 'Telegram';
@@ -810,7 +744,7 @@ function artInner(key){
 }
 function artURI(key){
   if(ART_CACHE[key]) return ART_CACHE[key];
-  var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360"><rect width="480" height="360" fill="#1E2A5A"/><path d="M0 90H480M0 180H480M0 270H480M120 0V360M240 0V360M360 0V360" stroke="#33406E" stroke-width="1" stroke-opacity=".8"/><ellipse cx="240" cy="308" rx="160" ry="16" fill="#0E1633"/>'+artInner(key)+'</svg>';
+  var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360"><rect width="480" height="360" fill="#E7EDE9"/><path d="M0 90H480M0 180H480M0 270H480M120 0V360M240 0V360M360 0V360" stroke="#DCD4C2" stroke-width="1" stroke-opacity=".8"/><ellipse cx="240" cy="308" rx="160" ry="16" fill="#D9D0BD"/>'+artInner(key)+'</svg>';
   var uri='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
   ART_CACHE[key]=uri;
   return uri;
@@ -918,7 +852,7 @@ function catId(raw){
   if(/отопит/.test(c))return 'heat';
   return 'acc';
 }
-var PLACEHOLDER='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360"><rect width="480" height="360" fill="#1E2A5A"/><g transform="translate(240 172)" fill="none" stroke-linecap="round"><circle cx="0" cy="-22" r="17" stroke="#F07C22" stroke-width="13"/><path d="M-42 14H42" stroke="#C9CDD6" stroke-width="13"/><path d="M-20 42H20" stroke="#C9CDD6" stroke-width="13" opacity=".5"/></g></svg>');
+var PLACEHOLDER='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360"><rect width="480" height="360" fill="#E7EDE9"/><g transform="translate(240 172)" fill="none" stroke-linecap="round"><circle cx="0" cy="-22" r="17" stroke="#B5451D" stroke-width="13"/><path d="M-42 14H42" stroke="#0E4B46" stroke-width="13"/><path d="M-20 42H20" stroke="#0E4B46" stroke-width="13" opacity=".5"/></g></svg>');
 function liveSpecs(r){
   var out=[],put=function(k,v,unit){
     if(v==null||v===''||v===0||v==='0'||(typeof v==='number'&&!isFinite(v)))return;
