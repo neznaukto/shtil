@@ -401,7 +401,7 @@ input[type=date].field-input{color-scheme:light}
 .step-btn{width:44px;height:44px}
 .cl-del{height:44px}
 .sort-wrap{flex:1 1 220px;max-width:340px}
-.card-cat{font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--muted);line-height:1.2}
+.card-cat{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);line-height:1.2}
 .price-unit{font-size:11.5px;color:var(--muted);white-space:nowrap}
 .card-stock{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:var(--ok);margin-top:2px}
 .card-stock .dot{width:6px;height:6px;border-radius:3px;background:currentColor;flex:none}
@@ -663,7 +663,7 @@ var FILTERS_BY_CATEGORY = {
   acc:[{key:'type',label:'Тип',type:'checks'},{key:'brand',label:'Бренд',type:'checks'}],
   heat:[{key:'power',label:'Мощность',type:'range',unit:'кВт',step:1},{key:'volt',label:'Напряжение',type:'checks'},{key:'brand',label:'Бренд',type:'checks'}]
 };
-var PRICE_FIELD = {key:'price',label:'Цена за 1 шт',type:'range',unit:'₽',step:100};
+var PRICE_FIELD = {key:'price',label:'Цена за 1 шт,',type:'range',unit:'₽',step:100};
 /* Памятка приходит с сервера; ниже — демо-текст ответа */
 var MEMO_LINES = ['Оплата — по счёту, который пришлёт менеджер после подтверждения заявки.','Доставка — транспортной компанией до терминала или до двери, стоимость рассчитает менеджер.','Самовывоз — со склада Балашиха, 10:00–17:30, обед 12:00–13:00.','Перед отгрузкой проверяем комплектность и упаковку.'];
 var LIMIT_TEXTS = {
