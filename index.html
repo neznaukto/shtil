@@ -517,7 +517,7 @@ ol{padding:0;list-style:none}
         </div>
       </div>
       <div class="foot-bottom">
-        <p>© 2026 ШТИЛЬ · веб-каталог v<span id="appVersion">1.0.0</span><span id="demoNote" hidden> · демо-данные встроенные</span></p>
+        <p>© 2026 ШТИЛЬ · веб-каталог v<span id="appVersion">1.0.1</span><span id="demoNote" hidden> · демо-данные встроенные</span></p>
         <button type="button" class="to-top" data-action="go-top">Наверх
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
@@ -774,7 +774,7 @@ ol{padding:0;list-style:none}
 // Заглушка: замените на адрес развёрнутого веб-приложения Google Apps Script (…/exec).
 // Без ?demo=1 каталог ходит сюда за товарами и заявками (JSONP).
 const API_URL = 'https://script.google.com/macros/s/AKfycbyEOnX6teO0pN5tFeYYrJVYWC5YfQT_9b9zUGJsgjShze-M9akoXAy9dS4Q2JHrkFSP/exec';
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.0.1';
 const DEMO = new URLSearchParams(location.search).get('demo') === '1';
 const LS = 'shtil:v1:';
 const MAX_PER_DAY = 3;
@@ -1420,8 +1420,10 @@ function buildPayload(v){
   const items=state.context.items;
   const wh=(items[0]&&items[0].w)||state.w;
   /* Контракт моста: full_name, phone, city, delivery pickup|shipping, pickup_datetime,
-     items[].sku/qty. transport пустой — ТК подбирает менеджер, кода подтверждения нет. */
+     items[].sku/qty. transport пустой — ТК подбирает менеджер, кода подтверждения нет.
+     catalog — метка приложения для CRM: по ней заявки «Штиля» отличают от второго каталога. */
   return{
+    catalog:'shtil',
     full_name:d.surname.trim()+' '+d.name.trim(),
     last_name:d.surname.trim(),
     first_name:d.name.trim(),
