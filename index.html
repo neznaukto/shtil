@@ -724,7 +724,7 @@ input[type=date].field-input{color-scheme:light}
 (function(){
 'use strict';
 /* ============================================================
-   ШТИЛЬ · каталог (Балашиха / Владивосток / Москва(Котельники)) · версия 1.2.5
+   ШТИЛЬ · каталог (Балашиха / Владивосток / Москва(Котельники)) · версия 1.2.6
    Данные товаров приходят с боевого моста Apps Script по JSONP.
    Каталог кэшируется в localStorage по складам и рисуется мгновенно,
    затем в фоне проверяется api=sync и догружаются изменившиеся артикулы
@@ -734,7 +734,7 @@ input[type=date].field-input{color-scheme:light}
 ============================================================ */
 
 var API_URL = 'https://script.google.com/macros/s/AKfycbyEOnX6teO0pN5tFeYYrJVYWC5YfQT_9b9zUGJsgjShze-M9akoXAy9dS4Q2JHrkFSP/exec';
-var APP_VERSION = '1.2.5';
+var APP_VERSION = '1.2.6';
 var DEMO = /(?:^|[?&])demo=1(?:&|$)/.test(location.search);
 var PAGE_SIZE = 12;
 var MESSENGER = 'Telegram';
@@ -762,9 +762,14 @@ var LIMIT_TEXTS = {
   limit_fp:'С этого браузера сегодня было много заявок. Попробуйте позже или свяжитесь с нами.',
   limit_global:'Сейчас слишком много заявок. Попробуйте через пару минут.'
 };
-var FIELD_ERRORS = {last:'Укажите фамилию (минимум 2 символа).',name:'Укажите имя (минимум 2 символа).',phone:'Укажите телефон: не менее 10 цифр.',city:'Укажите город получения заказа.',date:'Выберите дату самовывоза.',slot:'Выберите промежуток времени.'};
+var FIELD_ERRORS = {last:'Укажите фамилию (минимум 2 символа).',name:'Укажите имя (минимум 2 символа).',phone:'Укажите телефон: не менее 10 цифр.',city:'Укажите город получения заказа.',date:'Выберите дату самовывоза.',slot:'Выберите время: конец должен быть позже начала.'};
 function pad2(n){return (n<10?'0':'')+n;}
-var PICKUP_SLOTS = (function(){var out=[], m;for(m=600;m<1050;m+=30){if(m>=720&&m<780) continue;var e=m+30;out.push(pad2(Math.floor(m/60))+':'+pad2(m%60)+'–'+pad2(Math.floor(e/60))+':'+pad2(e%60));}return out;})();
+var PICKUP_TIMES = (function(){var out=[],m;for(m=600;m<=1050;m+=30){out.push(pad2(Math.floor(m/60))+':'+pad2(m%60));}return out;})();
+function pickupTimeOptions(selected){return PICKUP_TIMES.map(function(s){return '<option value="'+s+'"'+(selected===s?' selected':'')+'>'+s+'</option>';}).join('');}
+function pickupSlotText(a,b){return (a&&b&&a<b)?(a+'–'+b):'';}
+function pickupCrossesLunch(a,b){return !!(a&&b&&a<b&&a<'13:00'&&b>'12:00');}
+function updatePickupLunchHint(){var a=$('#coSlotStart'),b=$('#coSlotEnd'),h=$('#pickupLunchHint');if(h)h.hidden=!(a&&b&&pickupCrossesLunch(a.value,b.value));}
+function coSlotPair(){var a=coVal('slotStart'),b=coVal('slotEnd'),s=coVal('slot');if(!('slotStart' in S.co)&&!('slotEnd' in S.co)&&s&&String(s).indexOf('–')>-1){var p=String(s).split('–');a=p[0]||'';b=p[1]||'';}return {start:a,end:b};}
 function $(sel,node){return (node||document).querySelector(sel);}
 function $$(sel,node){return Array.prototype.slice.call((node||document).querySelectorAll(sel));}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
@@ -1235,7 +1240,10 @@ function fieldHTML(key,label,inputHTML,errKey){return '<div class="field" data-f
 function renderCheckout(){var allowed=pickupAllowed();if(!allowed&&S.coMode==='pickup')S.coMode='shipping';var pickup=S.coMode==='pickup';
 var today=new Date();today.setHours(0,0,0,0);var maxD=new Date(today.getTime());maxD.setDate(maxD.getDate()+14);
 var whs=cartWhs();var whName=pickup?'Балашиха':(whs.length?whs.map(function(w){return WAREHOUSES[w].name;}).join(' + '):WAREHOUSES[S.wh].name);
-var slotOpts='<option value="">Выберите время</option>'+PICKUP_SLOTS.map(function(s){return '<option value="'+s+'"'+(coVal('slot')===s?' selected':'')+'>'+s+'</option>';}).join('');
+var slotPair=coSlotPair();
+var startOpts='<option value="">Выберите</option>'+pickupTimeOptions(slotPair.start);
+var endOpts='<option value="">Выберите</option>'+pickupTimeOptions(slotPair.end);
+var lunch=pickupCrossesLunch(slotPair.start,slotPair.end);
 var units=S.cart.reduce(function(s,it){return s+it.qty;},0);var total=cartTotal();var hasOpt=S.cart.some(function(it){var p2=findP(it.sku);return p2&&p2.price5>0;});
 var msg=(S.contractChannel||'tg');
 var html='<form id="coForm" novalidate>'
@@ -1256,7 +1264,13 @@ var html='<form id="coForm" novalidate>'
  +'<div class="field" data-field="city"><label class="field-label" for="coCity">Город</label><input class="field-input" id="coCity" type="text" autocomplete="address-level2" placeholder="Где будут забирать заказ" value="'+esc(coVal('city'))+'"><span class="field-err">Укажите город получения заказа.</span><span class="field-hint">Город, куда доставим заказ.</span></div>'
  +'</div>'
  +'<div class="field"><div class="co-field-head"><label class="field-label" for="coComment">Комментарий<span class="co-optional"> · необязательно</span></label><span class="cc-count" id="coCommentCount">'+(coVal('comment')||'').length+' / 500</span></div><textarea class="field-input" id="coComment" name="coComment" maxlength="500" rows="3" placeholder="Например: звоните после 18:00, нужен самовывоз в субботу">'+esc(coVal('comment'))+'</textarea><span class="field-hint">Всё, что важно знать: удобное время звонка, особенности адреса, пожелания к заказу.</span></div>'
- +(pickup?'<div class="co-row2"><div class="field" data-field="date"><label class="field-label" for="coDate">Дата самовывоза</label><input class="field-input" id="coDate" type="date" min="'+isoDate(today)+'" max="'+isoDate(maxD)+'" value="'+esc(coVal('date'))+'"><span class="field-err">Выберите дату.</span></div><div class="field" data-field="slot"><label class="field-label" for="coSlot">Промежуток времени</label><div class="select-wrap"><select class="field-input" id="coSlot">'+slotOpts+'</select>'+icon('chev-d')+'</div><span class="field-hint">Склад Балашиха: 10:00–17:30, обед 12:00–13:00.</span></div></div>':'')
+ +(pickup?'<div class="co-row2"><div class="field" data-field="date"><label class="field-label" for="coDate">Дата самовывоза</label><input class="field-input" id="coDate" type="date" min="'+isoDate(today)+'" max="'+isoDate(maxD)+'" value="'+esc(coVal('date'))+'"><span class="field-err">Выберите дату.</span></div>'
+ +'<div class="field" data-field="slot"><span class="field-label">Время самовывоза</span>'
+ +'<div class="co-row2" style="margin:0"><div><label class="field-label" for="coSlotStart">Начало</label><div class="select-wrap"><select class="field-input" id="coSlotStart">'+startOpts+'</select>'+icon('chev-d')+'</div></div>'
+ +'<div><label class="field-label" for="coSlotEnd">Конец</label><div class="select-wrap"><select class="field-input" id="coSlotEnd">'+endOpts+'</select>'+icon('chev-d')+'</div></div></div>'
+ +'<span class="field-err">Конец должен быть позже начала.</span>'
+ +'<div class="field-hint" id="pickupLunchHint"'+(lunch?'':' hidden')+'>С 12:00 до 13:00 — обед</div>'
+ +'<div class="field-hint">Склад Балашиха: 10:00–17:30.</div></div></div>':'')
  +'<div class="field"><span class="field-label">Куда отправить договор</span><div class="msg-pick" role="radiogroup" aria-label="Мессенджер">'
  +'<label class="msg-opt'+(msg==='tg'?' active':'')+'"><input type="radio" name="coMsg" value="tg"'+(msg==='tg'?' checked':'')+'><span class="contact-ic c-tg">'+icon('tg')+'</span>Telegram</label>'
  +'<label class="msg-opt'+(msg==='wa'?' active':'')+'"><input type="radio" name="coMsg" value="wa"'+(msg==='wa'?' checked':'')+'><span class="contact-ic c-wa">'+icon('wa')+'</span>WhatsApp</label>'
@@ -1269,10 +1283,10 @@ var html='<form id="coForm" novalidate>'
  +'</form>';els.coWrap.innerHTML=html;}
 function maskPhone(v){if(!v)return '';var d=v.replace(/\D/g,'');if(!d)return '';if(d.charAt(0)==='8')d='7'+d.slice(1);if(d.charAt(0)!=='7')d='7'+d;d=d.slice(0,11);var out='+7';if(d.length>1)out+=' ('+d.slice(1,4);if(d.length>=4)out+=')';if(d.length>4)out+=' '+d.slice(4,7);if(d.length>7)out+='-'+d.slice(7,9);if(d.length>9)out+='-'+d.slice(9,11);return out;}
 function normalizePhone(v){var d=String(v||'').replace(/\D/g,'');if(d.length===11&&(d.charAt(0)==='7'||d.charAt(0)==='8'))return '+7'+d.slice(1);if(d.length===10&&d.charAt(0)==='9')return '+7'+d;return null;}
-function readCoForm(){return {last:($('#coLast')||{}).value||'',name:($('#coName')||{}).value||'',middle:($('#coMiddle')||{}).value||'',phone:($('#coPhone')||{}).value||'',city:($('#coCity')||{}).value||'',date:($('#coDate')||{}).value||'',slot:($('#coSlot')||{}).value||'',comment:($('#coComment')||{}).value||''};}
+function readCoForm(){var ss=($('#coSlotStart')||{}).value||'',se=($('#coSlotEnd')||{}).value||'';return {last:($('#coLast')||{}).value||'',name:($('#coName')||{}).value||'',middle:($('#coMiddle')||{}).value||'',phone:($('#coPhone')||{}).value||'',city:($('#coCity')||{}).value||'',date:($('#coDate')||{}).value||'',slotStart:ss,slotEnd:se,slot:pickupSlotText(ss,se),comment:($('#coComment')||{}).value||''};}
 function validateCo(){var form=$('#coForm');if(!form)return null;var v=readCoForm(),errs=[];var pickup=S.coMode==='pickup';
 if(v.last.trim().length<2)errs.push('last');if(v.name.trim().length<2)errs.push('name');if(!normalizePhone(v.phone))errs.push('phone');if(!v.city.trim())errs.push('city');
-if(pickup&&!v.date)errs.push('date');if(pickup&&!v.slot)errs.push('slot');
+if(pickup&&!v.date)errs.push('date');if(pickup&&(!v.slot||PICKUP_TIMES.indexOf(v.slotStart)<0||PICKUP_TIMES.indexOf(v.slotEnd)<0))errs.push('slot');
 $$('.field',form).forEach(function(f){f.classList.remove('invalid');});
 if(errs.length){errs.forEach(function(k){var f=$('.field[data-field="'+k+'"]',form);if(f)f.classList.add('invalid');});var first=$('.field[data-field="'+errs[0]+'"] .field-input',form);if(first){try{first.focus();first.scrollIntoView({block:'center',behavior:'smooth'});}catch(e){}}return null;}
 S.co=v;saveCoDeb();var wh=cartWhs()[0]||S.wh,fp=deviceId()+':'+fingerprint();var mid=v.middle.trim();
@@ -1322,8 +1336,8 @@ function setView(v){if(S.view===v)return;S.view=v;renderHeader();renderShowcase(
 var setQueryDeb=debounce(function(v){S.q=v;S.page=PAGE_SIZE;renderSubs();renderFiltersPanel();renderShowcase();syncURL();},220);
 function resetFilters(){S.filters[S.cat]={checks:{},ranges:{}};S.sub='all';S.favOnly=false;S.q='';S.page=PAGE_SIZE;els.searchInput.value='';els.searchClear.hidden=true;renderAll();}
 document.addEventListener('click',function(e){var t=e.target.closest('[data-action]');if(!t)return;var a=t.dataset.action;if(a==='home'){e.preventDefault();showScreen('catalog');return;}if(a==='wh'){setWh(t.dataset.wh);return;}if(a==='cat'){setCat(t.dataset.cat);return;}if(a==='sub'){setSub(t.dataset.sub);return;}if(a==='view'){setView(t.dataset.view);return;}if(a==='open-filters'){renderFiltersPanel();openOverlay(els.filtersPanel);return;}if(a==='open-cart'){renderCart();openOverlay(els.cartDrawer);return;}if(a==='open-fav'){S.favOnly=!S.favOnly;S.page=PAGE_SIZE;renderHeader();renderSubs();renderFiltersPanel();renderShowcase();return;}if(a==='search-clear'){els.searchInput.value='';els.searchClear.hidden=true;S.q='';S.page=PAGE_SIZE;renderSubs();renderFiltersPanel();renderShowcase();syncURL();return;}if(a==='reset-panel'){S.filters[S.cat]={checks:{},ranges:{}};S.page=PAGE_SIZE;renderFiltersPanel();renderShowcase();saveStateDeb();return;}if(a==='reset-filters'){resetFilters();return;}if(a==='add'){if(addToCart(t.dataset.sku,1,t))addFeedback(t);return;}if(a==='add-bulk'){bulkAdd(t);return;}if(a==='more'){var prev=S.page;S.page+=PAGE_SIZE;renderShowcase(prev);return;}if(a==='open'){openProduct(t.dataset.sku);return;}if(a==='fav'){favToggle(t.dataset.sku);return;}if(a==='gallery-prev'){galleryGo(S.galleryIdx-1);return;}if(a==='gallery-next'){galleryGo(S.galleryIdx+1);return;}if(a==='gallery-dot'){galleryGo(Number(t.dataset.idx)||0);return;}if(a==='desc-full'){var d=$('#pmDesc');if(d)d.classList.remove('clamp');t.hidden=true;return;}if(a==='buy-now'){var sku=t.dataset.sku;if(findLine(sku)||addToCart(sku,1,t)){closeAllOverlays();showScreen('checkout');}return;}if(a==='cart-inc'){setQty(t.dataset.sku,1);return;}if(a==='cart-dec'){setQty(t.dataset.sku,-1);return;}if(a==='cart-del'){removeLine(t.dataset.sku);return;}if(a==='checkout-open'){if(S.cart.length){closeAllOverlays();showScreen('checkout');}return;}if(a==='checkout-back'){showScreen('catalog');return;}if(a==='co-mode'){if(!t.disabled){S.coMode=t.dataset.mode;renderCheckout();}return;}if(a==='order-new'){showScreen('catalog');return;}if(a==='order-retry'){if(S.lastPayload)submitOrder(S.lastPayload);return;}if(a==='order-back'){showScreen('checkout');return;}if(a==='reload'){doLoad();return;}if(a==='close-ov'){closeTopOverlay();return;}});
-document.addEventListener('input',function(e){var el=e.target;if(el===els.searchInput){els.searchClear.hidden=!el.value;setQueryDeb(el.value);return;}if(el.classList&&el.classList.contains('range-input')){onRangeInput(el);return;}var form=el.closest?el.closest('#coForm'):null;if(form){var map={coLast:'last',coName:'name',coMiddle:'middle',coPhone:'phone',coCity:'city',coDate:'date',coSlot:'slot',coComment:'comment'};var k=map[el.id];if(k){if(k==='phone'){el.value=maskPhone(el.value);}S.co[k]=el.value;saveCoDeb();var f=el.closest('.field');if(f)f.classList.remove('invalid');}}});
-document.addEventListener('change',function(e){var el=e.target;if(el===els.sortSelect){S.sort=el.value;S.page=PAGE_SIZE;renderShowcase();saveStateDeb();return;}if(el.classList&&el.classList.contains('f-check')){onCheckChange(el);return;}if(el.id==='coSlot'||el.id==='coDate'){S.co[el.id==='coSlot'?'slot':'date']=el.value;saveCoDeb();var f=el.closest('.field');if(f)f.classList.remove('invalid');}});
+document.addEventListener('input',function(e){var el=e.target;if(el===els.searchInput){els.searchClear.hidden=!el.value;setQueryDeb(el.value);return;}if(el.classList&&el.classList.contains('range-input')){onRangeInput(el);return;}var form=el.closest?el.closest('#coForm'):null;if(form){var map={coLast:'last',coName:'name',coMiddle:'middle',coPhone:'phone',coCity:'city',coDate:'date',coSlotStart:'slotStart',coSlotEnd:'slotEnd',coComment:'comment'};var k=map[el.id];if(k){if(k==='phone'){el.value=maskPhone(el.value);}S.co[k]=el.value;saveCoDeb();var f=el.closest('.field');if(f)f.classList.remove('invalid');}}});
+document.addEventListener('change',function(e){var el=e.target;if(el===els.sortSelect){S.sort=el.value;S.page=PAGE_SIZE;renderShowcase();saveStateDeb();return;}if(el.classList&&el.classList.contains('f-check')){onCheckChange(el);return;}if(el.id==='coSlotStart'||el.id==='coSlotEnd'||el.id==='coDate'){S.co[el.id==='coSlotStart'?'slotStart':(el.id==='coSlotEnd'?'slotEnd':'date')]=el.value;saveCoDeb();var f=el.closest('.field');if(f)f.classList.remove('invalid');if(el.id!=='coDate')updatePickupLunchHint();}});
 document.addEventListener('submit',function(e){if(e.target&&e.target.id==='coForm'){e.preventDefault();var payload=validateCo();if(payload)submitOrder(payload);}});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&ovStack.length){e.preventDefault();closeTopOverlay();return;}if(e.key==='Tab'&&ovStack.length){var top=ovStack[ovStack.length-1];var foc=$$('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',top).filter(function(n){return n.offsetParent!==null||n===document.activeElement;});if(!foc.length)return;var first=foc[0],last=foc[foc.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}return;}if(ovStack.length&&ovStack[ovStack.length-1]===els.productModal){if(e.key==='ArrowLeft'){galleryGo(S.galleryIdx-1);}if(e.key==='ArrowRight'){galleryGo(S.galleryIdx+1);}}if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&e.target.dataset.action==='open'){e.preventDefault();openProduct(e.target.dataset.sku);}});
 window.addEventListener('scroll',function(){els.topbar.classList.toggle('scrolled',window.scrollY>4);},{passive:true});
