@@ -1,0 +1,66 @@
+name: Deploy «Штиль»
+
+on:
+  push:
+    branches: [ dev, main ]
+    tags: [ 'v*.*.*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-${{ github.ref == 'refs/heads/dev' && 'staging' || 'production' }}
+  cancel-in-progress: false
+
+jobs:
+  staging:
+    name: Стенд (dev → shtil-staging)
+    if: github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Синхронизировать ветку dev в репозиторий стенда
+        env:
+          STAGING_TOKEN: ${{ secrets.STAGING_TOKEN }}
+        run: |
+          set -euo pipefail
+          git clone --depth 1 "https://x-access-token:${STAGING_TOKEN}@github.com/neznaukto/shtil-staging.git" /tmp/shtil-staging
+          rsync -a --delete --exclude '.git' --exclude '.github' ./ /tmp/shtil-staging/
+          cd /tmp/shtil-staging
+          git config user.name 'shtil-bot'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          if git diff --cached --quiet; then
+            echo 'Стенд уже актуален — изменений нет'
+          else
+            git commit -m "Deploy staging from ${GITHUB_REPOSITORY}@${GITHUB_SHA}"
+            git push origin HEAD:main
+            echo "Стенд обновлён: ${GITHUB_SHA}"
+          fi
+
+  production:
+    name: Прод (main / тег → GitHub Pages)
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Собрать артефакт сайта
+        run: |
+          set -euo pipefail
+          mkdir -p _site
+          rsync -a --exclude '.git' --exclude '.github' --exclude '_site' ./ _site/
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
